@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bangalore Pincode Explorer</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f0efe9;
+  --surface: #ffffff;
+  --surface2: #f5f4f0;
+  --border: rgba(0,0,0,0.09);
+  --border-md: rgba(0,0,0,0.15);
+  --text: #1c1c1a;
+  --text2: #5c5c57;
+  --text3: #9a9a92;
+  --accent: #2563eb;
+  --accent-light: #eff6ff;
+  --accent-text: #1d4ed8;
+  --tag-bg: #f0f4ff;
+  --tag-border: #c7d7fd;
+  --tag-text: #3730a3;
+  --success-bg: #f0fdf4;
+  --success-text: #15803d;
+  --warn-bg: #fffbeb;
+  --warn-border: #f59e0b;
+  --warn-text: #92400e;
+  --r: 10px;
+  --rl: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111113;
+    --surface: #1e1e22;
+    --surface2: #28282e;
+    --border: rgba(255,255,255,0.07);
+    --border-md: rgba(255,255,255,0.13);
+    --text: #eeeee8;
+    --text2: #9a9a92;
+    --text3: #5c5c57;
+    --accent: #60a5fa;
+    --accent-light: #172554;
+    --accent-text: #93c5fd;
+    --tag-bg: #1e1b4b;
+    --tag-border: #3730a3;
+    --tag-text: #a5b4fc;
+    --success-bg: #052e16;
+    --success-text: #4ade80;
+    --warn-bg: #1c1407;
+    --warn-border: #d97706;
+    --warn-text: #fcd34d;
+  }
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+ 
+/* ── Header ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.logo {
+  width: 30px; height: 30px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.logo svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.header-title { font-size: 14px; font-weight: 600; }
+.header-sub { margin-left: auto; font-size: 11px; color: var(--text3); }
+ 
+/* ── Layout ── */
+main { max-width: 720px; margin: 0 auto; padding: 28px 16px 60px; }
+ 
+/* ── Mode toggle ── */
+.toggle-wrap { display: flex; gap: 2px; background: var(--surface); border: 1px solid var(--border-md); border-radius: var(--r); padding: 3px; width: fit-content; margin-bottom: 16px; }
+.toggle-btn { padding: 7px 20px; border: none; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; background: transparent; color: var(--text2); }
+.toggle-btn.on { background: var(--accent); color: #fff; }
+.toggle-btn:not(.on):hover { background: var(--surface2); color: var(--text); }
+ 
+/* ── Search card ── */
+.search-card { background: var(--surface); border: 1px solid var(--border-md); border-radius: var(--rl); padding: 18px 18px 14px; margin-bottom: 20px; }
+.search-sublabel { font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
+.row { display: flex; gap: 8px; }
+input[type=text] {
+  flex: 1; height: 42px; padding: 0 13px;
+  border: 1px solid var(--border-md); border-radius: var(--r);
+  background: var(--surface2); color: var(--text); font-size: 15px;
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+input[type=text]::placeholder { color: var(--text3); }
+.go-btn {
+  height: 42px; padding: 0 22px;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: var(--r);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: opacity .15s, transform .1s;
+}
+.go-btn:hover { opacity: .88; }
+.go-btn:active { transform: scale(.97); }
+.go-btn:disabled { opacity: .5; cursor: not-allowed; }
+ 
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; align-items: center; }
+.chip-lbl { font-size: 11px; color: var(--text3); }
+.chip {
+  padding: 3px 10px; border: 1px solid var(--border-md); border-radius: 20px;
+  font-size: 12px; color: var(--text2); background: var(--surface2);
+  cursor: pointer; transition: all .12s;
+}
+.chip:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent-text); }
+ 
+/* ── Results ── */
+#out { min-height: 100px; }
+.placeholder { text-align: center; padding: 52px 0; color: var(--text3); font-size: 14px; }
+.placeholder .ico { font-size: 36px; margin-bottom: 8px; }
+.err { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); border-radius: var(--r); padding: 13px 16px; font-size: 14px; }
+ 
+/* Single result */
+.res-card { background: var(--surface); border: 1px solid var(--border-md); border-radius: var(--rl); overflow: hidden; }
+.res-top { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--border); }
+.pin-badge { background: var(--accent-light); color: var(--accent-text); font-size: 19px; font-weight: 700; padding: 6px 14px; border-radius: 8px; letter-spacing: 1px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.res-title { font-size: 16px; font-weight: 600; }
+.res-sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.meta-cell { padding: 11px 18px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.meta-cell:last-child { border-right: none; }
+.mk { font-size: 10px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.mv { font-size: 13px; font-weight: 500; }
+.loc-wrap { padding: 13px 18px; }
+.loc-title { font-size: 10px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 9px; }
+.loc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.loc-tag { padding: 4px 10px; background: var(--tag-bg); border: 1px solid var(--tag-border); border-radius: 20px; font-size: 12px; color: var(--tag-text); }
+ 
+/* Multi results */
+.res-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; font-size: 13px; color: var(--text2); }
+.res-hdr strong { color: var(--text); }
+.res-row {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 12px 16px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 14px;
+  cursor: pointer; transition: border-color .12s, box-shadow .12s;
+}
+.res-row:hover { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,.08); }
+.row-code { background: var(--accent-light); color: var(--accent-text); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; letter-spacing: .5px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.row-body { flex: 1; min-width: 0; }
+.row-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-detail { font-size: 12px; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-arrow { color: var(--text3); font-size: 16px; }
+ 
+/* back btn */
+.back-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); background: none; border: none; cursor: pointer; margin-bottom: 14px; padding: 0; }
+.back-btn:hover { color: var(--text); }
+ 
+@media (max-width: 480px) {
+  .row { flex-direction: column; }
+  .header-sub { display: none; }
+  .toggle-btn { padding: 7px 14px; }
+}
+</style>
+</head>
+<body>
+ 
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+  </div>
+  <span class="header-title">Bangalore Pincode Explorer</span>
+  <span class="header-sub" id="hdr-count">93 pincodes · Bangalore Urban &amp; Rural</span>
+</header>
+ 
+<main>
+  <div class="toggle-wrap">
+    <button class="toggle-btn on" id="btn-p" onclick="setMode('pin')">Pincode → Area</button>
+    <button class="toggle-btn" id="btn-a" onclick="setMode('area')">Area → Pincode</button>
+  </div>
+ 
+  <div class="search-card">
+    <div class="search-sublabel" id="slabel">Enter a 6-digit pincode</div>
+    <div class="row">
+      <input id="q" type="text" placeholder="e.g. 560001" maxlength="6" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter')go()"/>
+      <button class="go-btn" id="gobtn" onclick="go()">Search</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+ 
+  <div id="out">
+    <div class="placeholder"><div class="ico">📍</div>Search a pincode or area to get started</div>
+  </div>
+</main>
+ 
+<script>
+const DB = {"560001":{"area":"Bangalore GPO","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Cubbon Park","Raj Bhavan","Vidhana Soudha","MG Road","Commercial Street"]},"560002":{"area":"Shivajinagar","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Shivajinagar","Seshadripuram","Palace Road"]},"560003":{"area":"Rajajinagar","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Rajajinagar","Basaveshwaranagar","Chord Road"]},"560004":{"area":"Malleswaram","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Malleswaram","Sadashivanagar","Vyalikaval"]},"560005":{"area":"Chamarajpet","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Chamarajpet","Srirampuram","Rajajinagar Extension"]},"560006":{"area":"Gandhinagar","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Gandhinagar","Yeshwantpur","Tumkur Road"]},"560007":{"area":"Sheshadripuram","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Sheshadripuram","Hebbal","Palace Guttahalli"]},"560008":{"area":"Vasanthnagar","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Vasanthnagar","Kumara Park","Mehkri Circle"]},"560009":{"area":"Rajmahal Vilas","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Rajmahal Vilas","Dollars Colony","RMV Extension"]},"560010":{"area":"Jayanagar","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Jayanagar","JP Nagar","Sarakki"]},"560011":{"area":"Basavanagudi","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Basavanagudi","Gavipuram","Bull Temple Road"]},"560012":{"area":"Lalbagh","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Lalbagh","Mavalli","Wilson Garden"]},"560013":{"area":"Hanumanthanagar","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Hanumanthanagar","Kempegowda Nagar","Srinivasa Nagar"]},"560014":{"area":"Banashankari","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Banashankari","Kathriguppe","BSK 2nd Stage"]},"560015":{"area":"Padmanabhanagar","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Padmanabhanagar","BSK 3rd Stage","Uttarahalli"]},"560016":{"area":"Mysore Road","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Mysore Road","Kengeri","Rajarajeshwari Nagar"]},"560017":{"area":"Yeshwantpur","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Yeshwantpur","Goraguntepalya","Peenya"]},"560018":{"area":"Peenya","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Peenya","Peenya Industrial Area","Jalahalli"]},"560019":{"area":"Jalahalli","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Jalahalli","Jalahalli West","Air Force Station"]},"560020":{"area":"Nagarbhavi","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Nagarbhavi","BDA Layout","ISRO Layout"]},"560021":{"area":"Mathikere","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Mathikere","RT Nagar","Hebbal Kempapura"]},"560022":{"area":"Indiranagar","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Indiranagar","100 Feet Road","CMH Road"]},"560023":{"area":"Domlur","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Domlur","Murugeshpalya","Old Airport Road"]},"560024":{"area":"HAL","district":"Bangalore Urban","taluk":"Bangalore East","localities":["HAL","HAL 2nd Stage","New Thippasandra"]},"560025":{"area":"KR Puram","district":"Bangalore Urban","taluk":"Bangalore East","localities":["KR Puram","Krishnarajapuram","Tin Factory"]},"560026":{"area":"Vimanapura","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Vimanapura","Kodathi","Marathahalli Road"]},"560027":{"area":"Frazer Town","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Frazer Town","Cleveland Town","Benson Town"]},"560028":{"area":"Cox Town","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Cox Town","Ulsoor","Halasur"]},"560029":{"area":"RT Nagar","district":"Bangalore Urban","taluk":"Bangalore North","localities":["RT Nagar","Sadahalli","Aramane Nagar"]},"560030":{"area":"Koramangala","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Koramangala","Sony World Junction","6th Block"]},"560032":{"area":"BTM Layout","district":"Bangalore Urban","taluk":"Bangalore South","localities":["BTM Layout","Madiwala","Bilekahalli"]},"560033":{"area":"HSR Layout","district":"Bangalore Urban","taluk":"Bangalore South","localities":["HSR Layout","Agara","Sector 1"]},"560034":{"area":"Electronic City","district":"Bangalore Urban","taluk":"Anekal","localities":["Electronic City","Neeladri Road","Phase 1","Phase 2"]},"560035":{"area":"Banaswadi","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Banaswadi","HRBR Layout","Kalyan Nagar"]},"560036":{"area":"Hebbal","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Hebbal","Kogilu","Nagawara"]},"560037":{"area":"Bommanahalli","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Bommanahalli","Haralur","Somasundarapalya"]},"560038":{"area":"Marathahalli","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Marathahalli","Ramagondanahalli","Varthur Road"]},"560040":{"area":"Majestic","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Majestic","Kempegowda Bus Stand","City Market"]},"560041":{"area":"Chickpet","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Chickpet","Avenue Road","OTC Road"]},"560042":{"area":"Vijayanagar","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Vijayanagar","Hampinagar","Nagadevanahalli"]},"560043":{"area":"Nagasandra","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Nagasandra","Dasarahalli","HMT Layout"]},"560045":{"area":"Bannerghatta Road","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Bannerghatta Road","Gottigere","Arekere"]},"560046":{"area":"Malleshwaram West","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Malleshwaram West","Shivanagar","Aramane Nagar West"]},"560047":{"area":"Lingarajapuram","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Lingarajapuram","Byappanahalli","Ramamurthynagar"]},"560048":{"area":"HMT Layout","district":"Bangalore Urban","taluk":"Bangalore North","localities":["HMT Layout","Chikkabanavara","Saneguruvanahalli"]},"560050":{"area":"Whitefield","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Whitefield","ITPL","Kadugodi","Varthur"]},"560051":{"area":"Old Madras Road","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Old Madras Road","Banaswadi","HBR Layout"]},"560052":{"area":"Devasandra","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Devasandra","KR Puram Station","Kattigenahalli"]},"560053":{"area":"Jnana Bharathi","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Jnana Bharathi","Kengeri Satellite Town","BEL Layout"]},"560054":{"area":"Sanjay Nagar","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Sanjay Nagar","RT Nagar Extension","Aramane Nagar"]},"560055":{"area":"Rajajinagar Industrial Area","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Rajajinagar Industrial Area","BEL Circle","MS Ramaiah Layout"]},"560056":{"area":"Jeevan Bheema Nagar","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Jeevan Bheema Nagar","HAL 3rd Stage","Jeevan Sathi Nagar"]},"560057":{"area":"Byatarayanapura","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Byatarayanapura","Kodigehalli","Sahakara Nagar"]},"560058":{"area":"Bangalore University","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Bangalore University","Central College","Jnanabharathi Campus"]},"560059":{"area":"Uttarahalli","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Uttarahalli","Subramanyapura","Vasanthapura"]},"560060":{"area":"Hoodi","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Hoodi","Mahadevapura","EPIP Zone"]},"560061":{"area":"Bommanhalli Extension","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Bommanhalli Extension","Kudlu","Harlur"]},"560062":{"area":"Kammanahalli","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Kammanahalli","Horamavu","Ramamurthynagar"]},"560063":{"area":"Padmanabha Nagar","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Padmanabha Nagar","Rajarajeshwari Nagar","Doddakallasandra"]},"560064":{"area":"Annekal","district":"Bangalore Urban","taluk":"Anekal","localities":["Anekal","Marsur","Jigani"]},"560065":{"area":"Ramamurthy Nagar","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Ramamurthy Nagar","Horamavu Agara","Kalyan Nagar"]},"560066":{"area":"Doddaballapur Road","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Doddaballapur Road","Yelahanka","Jakkur"]},"560067":{"area":"Nandini Layout","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Nandini Layout","Prakash Nagar","Chandra Layout"]},"560068":{"area":"JP Nagar","district":"Bangalore Urban","taluk":"Bangalore South","localities":["JP Nagar","Sarakki","7th Phase"]},"560069":{"area":"Bannerghatta","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Bannerghatta","Jigani","Raghuvanahalli"]},"560070":{"area":"Jalahalli Cross","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Jalahalli Cross","CRPF Campus","Lottegollahalli"]},"560071":{"area":"Nelamangala","district":"Bangalore Rural","taluk":"Nelamangala","localities":["Nelamangala","Thyamagondlu","Hesarghatta Road"]},"560072":{"area":"Yelahanka","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Yelahanka","New Town","Yelahanka Old Town"]},"560073":{"area":"Hoskote","district":"Bangalore Rural","taluk":"Hoskote","localities":["Hoskote","Anugondanahalli","Jadigenahalli"]},"560074":{"area":"Sarjapur Road","district":"Bangalore Urban","taluk":"Anekal","localities":["Sarjapur Road","Carmelaram","Gunjur"]},"560075":{"area":"Kanakapura Road","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Kanakapura Road","Talaghattapura","Judicial Layout"]},"560076":{"area":"Horamavu","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Horamavu","Agara Layout","Kalkere"]},"560077":{"area":"Kalena Agrahara","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Kalena Agrahara","Arekere","Bilekahalli"]},"560078":{"area":"HBR Layout","district":"Bangalore Urban","taluk":"Bangalore East","localities":["HBR Layout","Hennur Road","Hennur Main Road"]},"560079":{"area":"Konanakunte","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Konanakunte","Nagadevanahalli","Hemmigepura"]},"560082":{"area":"Singasandra","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Singasandra","Begur","Hulimavu"]},"560083":{"area":"TC Palya","district":"Bangalore Urban","taluk":"Bangalore East","localities":["TC Palya","Channasandra","KR Puram West"]},"560085":{"area":"Bagalur","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Bagalur","Attur Layout","Yelahanka Satellite Town"]},"560086":{"area":"Kengeri","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Kengeri","Kengeri Satellite Town","Nayandahalli"]},"560087":{"area":"Hennur","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Hennur","Hennur Cross","Lingarajapuram"]},"560091":{"area":"Varthur","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Varthur","Whitefield Extension","Siddapura"]},"560092":{"area":"Devanahalli","district":"Bangalore Rural","taluk":"Devanahalli","localities":["Devanahalli","BIAL","Kempegowda International Airport"]},"560094":{"area":"Bommasandra","district":"Bangalore Urban","taluk":"Anekal","localities":["Bommasandra","Jigani Industrial Area","Marsur"]},"560095":{"area":"Amruthahalli","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Amruthahalli","Sahakara Nagar","Vidyaranyapura"]},"560096":{"area":"Brookefield","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Brookefield","ITPL Road","Kundalahalli"]},"560097":{"area":"Nagavara","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Nagavara","Thanisandra","Kogilu Road"]},"560098":{"area":"Anantapura","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Anantapura","Yelahanka Road","Bagalgunte"]},"560099":{"area":"Gottigere","district":"Bangalore Urban","taluk":"Bangalore South","localities":["Gottigere","Bannerghatta","Maragondanahalli"]},"560100":{"area":"Bidadi","district":"Ramanagara","taluk":"Ramanagara","localities":["Bidadi","Toyota Plant","KIADB Industrial Area"]},"560103":{"area":"Jakkur","district":"Bangalore Urban","taluk":"Bangalore North","localities":["Jakkur","Jakkur Plantation","Jakkur Aerodrome"]},"560105":{"area":"Chandapura","district":"Bangalore Urban","taluk":"Anekal","localities":["Chandapura","Attibele","Marsur Road"]},"560107":{"area":"Sarjapur","district":"Bangalore Urban","taluk":"Anekal","localities":["Sarjapur","Carmelaram Post","Bellandur Vicinity"]},"560110":{"area":"Bellandur","district":"Bangalore Urban","taluk":"Bangalore East","localities":["Bellandur","Outer Ring Road","Ibbalur"]}};
+ 
+const PIN_CHIPS = ['560001','560030','560050','560022','560034'];
+const AREA_CHIPS = ['Koramangala','Whitefield','Indiranagar','Malleshwaram','Electronic City'];
+ 
+let mode = 'pin';
+let lastAreaResults = null;
+ 
+function h(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+ 
+function setMode(m) {
+  mode = m;
+  document.getElementById('btn-p').classList.toggle('on', m==='pin');
+  document.getElementById('btn-a').classList.toggle('on', m==='area');
+  const inp = document.getElementById('q');
+  if (m === 'pin') {
+    inp.placeholder = 'e.g. 560001'; inp.maxLength = 6; inp.inputMode = 'numeric';
+    document.getElementById('slabel').textContent = 'Enter a 6-digit pincode';
+    buildChips(PIN_CHIPS);
+  } else {
+    inp.placeholder = 'e.g. Koramangala, Whitefield…'; inp.maxLength = 80; inp.inputMode = 'text';
+    document.getElementById('slabel').textContent = 'Enter an area or locality name';
+    buildChips(AREA_CHIPS);
+  }
+  inp.value = '';
+  document.getElementById('out').innerHTML = '<div class="placeholder"><div class="ico">📍</div>Search a pincode or area to get started</div>';
+}
+ 
+function buildChips(arr) {
+  const c = document.getElementById('chips');
+  c.innerHTML = '<span class="chip-lbl">Try:</span>';
+  arr.forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.textContent = v;
+    b.onclick = () => { document.getElementById('q').value = v; go(); };
+    c.appendChild(b);
+  });
+}
+ 
+function go() {
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  mode === 'pin' ? searchPin(q) : searchArea(q);
+}
+ 
+function searchPin(code) {
+  if (!/^\d{6}$/.test(code)) {
+    return renderErr('Pincode must be exactly 6 digits.');
+  }
+  const info = DB[code];
+  if (!info) return renderErr(`No area found for pincode ${code}.`);
+  renderSingle(code, info);
+}
+ 
+function searchArea(q) {
+  const ql = q.toLowerCase().trim();
+  if (!ql) return renderErr('Please enter an area or locality name.');
+  const results = [];
+  for (const [code, info] of Object.entries(DB)) {
+    const hay = [info.area, ...(info.localities||[])].join(' ').toLowerCase();
+    if (hay.includes(ql)) results.push({ code, ...info });
+  }
+  if (!results.length) return renderErr(`No pincodes found matching "${q}".`);
+  results.sort((a,b) => {
+    const as = a.area.toLowerCase().startsWith(ql) ? 0 : 1;
+    const bs = b.area.toLowerCase().startsWith(ql) ? 0 : 1;
+    return as - bs || a.area.localeCompare(b.area);
+  });
+  lastAreaResults = { q, results };
+  renderMulti(q, results);
+}
+ 
+function renderErr(msg) {
+  document.getElementById('out').innerHTML = `<div class="err">⚠️ ${h(msg)}</div>`;
+}
+ 
+function renderSingle(code, info, fromArea) {
+  const tags = (info.localities||[]).map(l=>`<span class="loc-tag">${h(l)}</span>`).join('');
+  const back = fromArea ? `<button class="back-btn" onclick="restoreArea()">← Back to results</button>` : '';
+  document.getElementById('out').innerHTML = `
+    ${back}
+    <div class="res-card">
+      <div class="res-top">
+        <div class="pin-badge">${h(code)}</div>
+        <div>
+          <div class="res-title">${h(info.area)}</div>
+          <div class="res-sub">${h(info.district)} &middot; ${h(info.taluk)}</div>
+        </div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-cell"><div class="mk">Pincode</div><div class="mv">${h(code)}</div></div>
+        <div class="meta-cell"><div class="mk">District</div><div class="mv">${h(info.district)}</div></div>
+        <div class="meta-cell"><div class="mk">Taluk</div><div class="mv">${h(info.taluk)}</div></div>
+        <div class="meta-cell"><div class="mk">State</div><div class="mv">Karnataka</div></div>
+      </div>
+      ${tags ? `<div class="loc-wrap"><div class="loc-title">Localities covered</div><div class="loc-tags">${tags}</div></div>` : ''}
+    </div>`;
+}
+ 
+function renderMulti(q, results) {
+  const rows = results.map(r => `
+    <div class="res-row" onclick="drillIn('${h(r.code)}')">
+      <div class="row-code">${h(r.code)}</div>
+      <div class="row-body">
+        <div class="row-name">${h(r.area)}</div>
+        <div class="row-detail">${h(r.district)} &middot; ${h(r.taluk)}${r.localities&&r.localities.length?' &middot; '+h(r.localities.slice(0,3).join(', ')):''}</div>
+      </div>
+      <div class="row-arrow">›</div>
+    </div>`).join('');
+  document.getElementById('out').innerHTML = `
+    <div class="res-hdr"><span>Found <strong>${results.length}</strong> result${results.length!==1?'s':''} for "<strong>${h(q)}</strong>"</span></div>
+    ${rows}`;
+}
+ 
+function drillIn(code) {
+  renderSingle(code, DB[code], true);
+}
+ 
+function restoreArea() {
+  if (lastAreaResults) renderMulti(lastAreaResults.q, lastAreaResults.results);
+}
+ 
+// Init
+buildChips(PIN_CHIPS);
+document.getElementById('hdr-count').textContent = Object.keys(DB).length + ' pincodes · Bangalore Urban & Rural';
+</script>
+</body>
+</html>
